@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Legal Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Professional Clarity (Warm neutrals: bg-gray-50, text-gray-800; Primary: Muted Blue (bg-blue-600); Accents: Green-100 (success), Red-100 (warning)) -->
+    <!-- Application Structure Plan: A tab-based SPA structure was chosen. Main tabs ('Visão Geral', 'Textual', 'Visual', 'Exemplos', 'Checklist') break the dense guide into high-level thematic sections, reducing cognitive load. The 'Textual' and 'Visual' sections use a 2-column layout with sticky sub-navigation for deep-diving into specific practices without losing context. This structure prioritizes discoverability and actionable content (Examples, Checklist) over mirroring the source's linear layout. -->
+    <!-- Visualization & Content Choices: Report Info: Gráficos (Visualização de Dados) -> Goal: Demonstrate different chart types -> Viz/Presentation: Rendered 3 mini-charts (Pie, Bar, Line) -> Interaction: None (static examples) -> Justification: Uses Chart.js as required and provides a dynamic visual example far superior to text alone. | Report Info: Antes/Depois -> Goal: Compare complex vs. simple text -> Viz/Presentation: Side-by-side styled cards ('Antes' with red-warn, 'Depois' with green-success) -> Interaction: Visual comparison -> Justification: Directly fulfills user request and demonstrates the value of Legal Design in a practical, easy-to-digest format. | Report Info: Checklist -> Goal: Provide actionable tool -> Viz/Presentation: Interactive HTML checkboxes -> Interaction: Clickable -> Justification: Turns a static list into an engaging, usable tool. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 250px;
+        }
+        .nav-button[aria-selected="true"] {
+            background-color: #2563EB; /* bg-blue-600 */
+            color: white;
+            font-weight: 600;
+        }
+        .nav-button[aria-selected="false"] {
+            background-color: #f3f4f6; /* bg-gray-100 */
+            color: #374151; /* text-gray-700 */
+        }
+        .nav-button:hover {
+            background-color: #dbeafe; /* bg-blue-100 */
+            color: #1d4ed8; /* text-blue-700 */
+        }
+        .nav-button[aria-selected="true"]:hover {
+            background-color: #1d4ed8; /* bg-blue-700 */
+            color: white;
+        }
+        .sub-nav-link {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #4b5563; /* text-gray-600 */
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .sub-nav-link:hover,
+        .sub-nav-link.active {
+            background-color: #eef2ff; /* bg-indigo-50 */
+            color: #3730a3; /* text-indigo-700 */
+        }
+        .content-section {
+            padding-top: 60px;
+            margin-top: -60px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .checkbox-label:hover {
+            background-color: #f9fafb; /* bg-gray-50 */
+        }
+        .checkbox-label input:checked + span {
+            text-decoration: line-through;
+            color: #6b7280; /* text-gray-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+                <h1 class="text-2xl font-bold text-blue-700">Guia Interativo de Legal Design</h1>
+                <nav id="main-nav" class="flex flex-wrap justify-center gap-2">
+                    <button data-tab-target="overview" class="nav-button px-3 py-2 text-sm rounded-lg transition-colors duration-200" aria-selected="true">
+                        Visão Geral
+                    </button>
+                    <button data-tab-target="textual" class="nav-button px-3 py-2 text-sm rounded-lg transition-colors duration-200" aria-selected="false">
+                        📝 Práticas Textuais
+                    </button>
+                    <button data-tab-target="visual" class="nav-button px-3 py-2 text-sm rounded-lg transition-colors duration-200" aria-selected="false">
+                        🎨 Práticas Visuais
+                    </button>
+                    <button data-tab-target="examples" class="nav-button px-3 py-2 text-sm rounded-lg transition-colors duration-200" aria-selected="false">
+                        🚀 Exemplos
+                    </button>
+                    <button data-tab-target="checklist" class="nav-button px-3 py-2 text-sm rounded-lg transition-colors duration-200" aria-selected="false">
+                        ✅ Checklist
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <div id="overview" data-tab-content="true">
+            <div class="card max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Transformando o Jurídico em Humano</h2>
+                <p class="text-lg text-gray-700 mb-6">
+                    Bem-vindo ao Guia Interativo de Legal Design. Esta ferramenta foi criada para explorar como a combinação de <strong>Linguagem Simples</strong> e <strong>Visual Law</strong> pode tornar documentos e processos jurídicos mais claros, acessíveis e eficientes.
+                </p>
+                <p class="text-gray-600 mb-6">
+                    O Legal Design não é apenas sobre "embelezar" documentos, mas sobre redesenhá-los com foco total no usuário. O objetivo é que qualquer pessoa possa ler, entender e agir com base em informações jurídicas, sem frustração ou confusão.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                        <h3 class="text-xl font-semibold text-blue-800 mb-2">📝 O que são Práticas Textuais?</h3>
+                        <p class="text-blue-700">Referem-se à <strong>Linguagem Simples</strong>. É a arte de escrever de forma clara, direta e objetiva, eliminando o "juridiquês", usando voz ativa e organizando a informação de forma lógica. O foco é a compreensão imediata.</p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg border border-green-200">
+                        <h3 class="text-xl font-semibold text-green-800 mb-2">🎨 O que são Práticas Visuais?</h3>
+                        <p class="text-green-700">Referem-se ao <strong>Visual Law</strong>. É o uso estratégico de elementos de design como tipografia, cores, ícones, infográficos e layout para estruturar a informação, guiar o leitor e destacar pontos-chave. O foco é a percepção rápida.</p>
+                    </div>
+                </div>
+                <p class="mt-6 text-gray-600">
+                    Use as abas acima para navegar pelas boas práticas, ver exemplos de "antes e depois" e usar um checklist interativo para aplicar esses conceitos em seu trabalho.
+                </p>
+            </div>
+        </div>
+
+        <div id="textual" data-tab-content="false" class="hidden">
+            <div class="max-w-4xl mx-auto mb-6">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">📝 Boas Práticas Textuais (Linguagem Simples)</h2>
+                <p class="text-lg text-gray-700">
+                    A Linguagem Simples é a fundação do Legal Design. O objetivo é garantir que seu leitor entenda a mensagem na primeira leitura. Isso envolve escolhas cuidadosas sobre estrutura, palavras e tom. Explore as categorias ao lado (ou abaixo, no celular) para ver as dicas em detalhes.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <aside class="md:col-span-1 md:sticky top-28 self-start bg-white p-4 rounded-lg shadow-sm">
+                    <h3 class="font-semibold text-lg mb-3 text-gray-900">Categorias Textuais</h3>
+                    <nav id="textual-sub-nav" class="space-y-1">
+                        <a href="#textual-organizacao" class="sub-nav-link">Estrutura e Organização</a>
+                        <a href="#textual-palavras" class="sub-nav-link">Escolha de Palavras</a>
+                        <a href="#textual-frases" class="sub-nav-link">Construção de Frases</a>
+                        <a href="#textual-clareza" class="sub-nav-link">Clareza e Precisão</a>
+                        <a href="#textual-tom" class="sub-nav-link">Tom e Abordagem</a>
+                        <a href="#textual-estruturas" class="sub-nav-link">Estruturas Especiais</a>
+                        <a href="#textual-revisao" class="sub-nav-link">Revisão e Teste</a>
+                    </nav>
+                </aside>
+                <section class="md:col-span-3 space-y-8">
+                    <div id="textual-organizacao" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">1. Estrutura e Organização</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Hierarquia Clara de Informações:</strong> Use títulos e subtítulos descritivos.</li>
+                            <li><strong>Blocos Lógicos (Chunks):</strong> Organize em blocos lógicos de informação.</li>
+                            <li><strong>Parágrafos Curtos:</strong> Limite a uma ideia principal e 3-5 linhas.</li>
+                            <li><strong>Navegação Facilitada:</strong> Inclua índice clicável e numere seções.</li>
+                            <li><strong>Sumários Executivos:</strong> Crie para documentos longos.</li>
+                        </ul>
+                    </div>
+                    <div id="textual-palavras" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">2. Escolha de Palavras</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Vocabulário Comum:</strong> Substitua jargão. Use "dar" (não "outorgar"), "concordar" (não "anuir").</li>
+                            <li><strong>Sem Latinismos/Arcaísmos:</strong> Use "por exemplo" (não "v.g."), evite "destarte", "outrossim".</li>
+                            <li><strong>Voz Ativa:</strong> Prefira "A empresa entregará" em vez de "Será entregue pela empresa".</li>
+                            <li><strong>Verbos de Ação:</strong> Use "decidir" em vez de "tomar uma decisão".</li>
+                            <li><strong>Evite Redundâncias:</strong> Corte "elo de ligação", "habitat natural".</li>
+                        </ul>
+                    </div>
+                    <div id="textual-frases" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">3. Construção de Frases</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Sintaxe Simplificada:</strong> Limite frases a 20-25 palavras. Uma ideia por frase.</li>
+                            <li><strong>Ordem Direta:</strong> Sujeito + Verbo + Complemento.</li>
+                            <li><strong>Evite Intercalações:</strong> Reduza orações subordinadas e parênteses.</li>
+                            <li><strong>Conectivos Claros:</strong> Use "mas", "porém", "então", "por isso".</li>
+                        </ul>
+                    </div>
+                    <div id="textual-clareza" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">4. Clareza e Precisão</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Sem Ambiguidades:</strong> Defina termos técnicos na primeira vez que aparecem.</li>
+                            <li><strong>Exemplos Práticos:</strong> Ilustre conceitos abstratos.</li>
+                            <li><strong>Números e Datas:</strong> Escreva "cinco (5) dias" e use formato de data consistente.</li>
+                            <li><strong>Destaque Informações Críticas:</strong> Prazos, valores e obrigações principais.</li>
+                        </ul>
+                    </div>
+                    <div id="textual-tom" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">5. Tom e Abordagem</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Comunicação Humanizada:</strong> Use "você" em vez de "o contratante".</li>
+                            <li><strong>Tom Conversacional:</strong> Adote um tom profissional, mas acessível.</li>
+                            <li><strong>Linguagem Inclusiva:</strong> Seja respeitoso e neutro.</li>
+                            <li><strong>Contextualização:</strong> Explique o "porquê" das cláusulas quando relevante.</li>
+                        </ul>
+                    </div>
+                    <div id="textual-estruturas" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">6. Estruturas Especiais</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Listas (Bullet Points):</strong> Use para itens não sequenciais.</li>
+                            <li><strong>Listas Numeradas:</strong> Use para etapas, sequências ou prioridades.</li>
+                            <li><strong>Perguntas e Respostas (FAQ):</strong> Formule perguntas como o usuário as faria.</li>
+                            <li><strong>Estrutura "Se... então...":</strong> Para explicar condições e consequências.</li>
+                        </ul>
+                    </div>
+                    <div id="textual-revisao" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-blue-700">7. Revisão e Teste</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Métricas de Legibilidade:</strong> Teste com índice Flesch (alvo: 60-70).</li>
+                            <li><strong>Leitura em Voz Alta:</strong> Ajuda a identificar frases longas ou confusas.</li>
+                            <li><strong>Teste com Usuários:</strong> Peça para alguém do seu público-alvo ler e explicar o que entendeu.</li>
+                            <li><strong>Iteração:</strong> Melhore o texto com base no feedback recebido.</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="visual" data-tab-content="false" class="hidden">
+            <div class="max-w-4xl mx-auto mb-6">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">🎨 Boas Práticas Visuais (Visual Law)</h2>
+                <p class="text-lg text-gray-700">
+                    O Visual Law usa elementos de design para tornar a informação mais fácil de encontrar, entender e usar. Não se trata de decoração, mas de função. Um bom design visual guia o leitor e reforça a mensagem do texto.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <aside class="md:col-span-1 md:sticky top-28 self-start bg-white p-4 rounded-lg shadow-sm">
+                    <h3 class="font-semibold text-lg mb-3 text-gray-900">Categorias Visuais</h3>
+                    <nav id="visual-sub-nav" class="space-y-1">
+                        <a href="#visual-hierarquia" class="sub-nav-link">1. Hierarquia Visual</a>
+                        <a href="#visual-layout" class="sub-nav-link">2. Layout e Composição</a>
+                        <a href="#visual-elementos" class="sub-nav-link">3. Ícones e Cores</a>
+                        <a href="#visual-diagramas" class="sub-nav-link">4. Diagramas</a>
+                        <a href="#visual-destaque" class="sub-nav-link">5. Destaques</a>
+                        <a href="#visual-dados" class="sub-nav-link">6. Visualização de Dados</a>
+                        <a href="#visual-navegacao" class="sub-nav-link">7. Navegação</a>
+                        <a href="#visual-acessibilidade" class="sub-nav-link">8. Acessibilidade</a>
+                        <a href="#visual-templates" class="sub-nav-link">9. Templates</a>
+                        <a href="#visual-interativos" class="sub-nav-link">10. Documentos Interativos</a>
+                    </nav>
+                </aside>
+                <section class="md:col-span-3 space-y-8">
+                    <div id="visual-hierarquia" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">1. Hierarquia Visual</h3>
+                        <p class="mb-4">Use tamanho, peso e cor para mostrar o que é mais importante.</p>
+                        <div class="border p-4 rounded-lg bg-gray-50 mb-4">
+                            <h1 class="text-2xl font-bold mb-1">Título Principal (24-32pt)</h1>
+                            <h2 class="text-lg font-semibold mb-2 text-gray-800">Subtítulo (16-20pt)</h2>
+                            <p class="text-sm text-gray-700 mb-2">Corpo de texto (10-12pt). É aqui que a maior parte da informação reside. Deve ser legível e ter bom espaçamento.</p>
+                        </div>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Tipografia:</strong> Use no máximo 2-3 fontes. Prefira sem serifa (Arial, Calibri) para digital.</li>
+                            <li><strong>Espaçamento entre Linhas:</strong> Use 1.5x a 2.0x o tamanho da fonte.</li>
+                            <li><strong>Evite MAIÚSCULAS:</strong> Texto em caixa alta reduz a velocidade de leitura.</li>
+                            <li><strong>Contraste:</strong> Mínimo de 4.5:1 para texto normal (WCAG AA).</li>
+                        </ul>
+                    </div>
+                    <div id="visual-layout" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">2. Layout e Composição</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Espaço em Branco (Respiro):</strong> Use margens generosas. Não preencha todo o espaço.</li>
+                            <li><strong>Grid e Alinhamento:</strong> Alinhe elementos relacionados. Prefira alinhamento à esquerda para textos longos.</li>
+                            <li><strong>Largura de Linha:</strong> Ideal de 50-75 caracteres por linha para facilitar a leitura.</li>
+                        </ul>
+                    </div>
+                    <div id="visual-elementos" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">3. Ícones e Códigos de Cor</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Ícones:</strong> Use ícones universalmente reconhecidos e com estilo consistente.</li>
+                            <li><strong>Texto + Ícone:</strong> Sempre acompanhe ícones de texto. Não confie só na imagem.</li>
+                            <li><strong>Sistema de Cores:</strong> Use cores de forma consistente e com significado:</li>
+                        </ul>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-green-100 text-green-800">Verde: Positivo, Direitos</span>
+                            <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-red-100 text-red-800">Vermelho: Alerta, Proibição</span>
+                            <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-yellow-100 text-yellow-800">Amarelo: Atenção, Prazo</span>
+                            <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-blue-100 text-blue-800">Azul: Informação, Neutro</span>
+                        </div>
+                    </div>
+                    <div id="visual-diagramas" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">4. Diagramas e Infográficos</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Fluxogramas:</strong> Ótimos para mostrar processos e decisões (Se... então...).</li>
+                            <li><strong>Linhas do Tempo (Timelines):</strong> Perfeitas para visualizar prazos e sequências de eventos.</li>
+                            <li><strong>Tabelas Comparativas:</strong> Use para comparar opções, "Prós e Contras".</li>
+                            <li><strong>Diagramas de Relação:</strong> Mapas mentais, organogramas.</li>
+                        </ul>
+                    </div>
+                    <div id="visual-destaque" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">5. Elementos de Destaque</h3>
+                        <p class="mb-4">Use caixas e alertas para quebrar a monotonia do texto e destacar informações críticas.</p>
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-lg bg-yellow-50 border border-yellow-200">
+                                <h4 class="font-semibold text-yellow-800">⚠️ Atenção: Prazo Importante</h4>
+                                <p class="text-yellow-700">Esta é uma informação que exige a atenção imediata do leitor.</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-blue-50 border border-blue-200">
+                                <h4 class="font-semibold text-blue-800">ℹ️ Definição</h4>
+                                <p class="text-blue-700">Use este formato para explicar um termo técnico ou jargão.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="visual-dados" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">6. Visualização de Dados</h3>
+                        <p class="mb-4">Escolha o gráfico certo para a informação que quer passar. Evite gráficos 3D ou complexos demais.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                            <div>
+                                <h4 class="font-semibold mb-2">Pizza (Proporções)</h4>
+                                <p class="text-xs text-gray-600 mb-2">Use para mostrar partes de um todo (máx. 5 fatias).</p>
+                                <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Barras (Comparações)</h4>
+                                <p class="text-xs text-gray-600 mb-2">Use para comparar valores entre categorias.</p>
+                                <div class="chart-container"><canvas id="barChart"></canvas></div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Linhas (Evolução)</h4>
+                                <p class="text-xs text-gray-600 mb-2">Use para mostrar uma tendência ao longo do tempo.</p>
+                                <div class="chart-container"><canvas id="lineChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="visual-navegacao" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">7. Navegação e Orientação</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Índice Visual:</strong> Use ícones ou cores no seu índice.</li>
+                            <li><strong>Cabeçalhos e Rodapés:</strong> Informe o leitor em qual seção ele está.</li>
+                            <li><strong>Números de Página:</strong> Essencial para documentos longos.</li>
+                            <li><strong>Links Clicáveis:</strong> Em PDFs, adicione links no índice e em referências cruzadas.</li>
+                        </ul>
+                    </div>
+                    <div id="visual-acessibilidade" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">8. Acessibilidade Visual</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Contraste:</strong> Garanta que o texto seja legível sobre o fundo.</li>
+                            <li><strong>Não Use Apenas Cor:</strong> Não transmita informação *apenas* com cor (pense em daltônicos). Use ícones ou texto junto.</li>
+                            <li><strong>Tamanho da Fonte:</strong> Mínimo de 10-12pt para corpo de texto.</li>
+                            <li><strong>Evite Texto em Imagens:</strong> Leitores de tela não conseguem ler.</li>
+                        </ul>
+                    </div>
+                    <div id="visual-templates" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">9. Templates e Padrões</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Consistência:</strong> Crie uma biblioteca de componentes reutilizáveis.</li>
+                            <li><strong>Guia de Estilo:</strong> Mantenha padrões visuais em todo documento.</li>
+                            <li><strong>Modularidade:</strong> Crie blocos de conteúdo intercambiáveis.</li>
+                        </ul>
+                    </div>
+                    <div id="visual-interativos" class="card content-section">
+                        <h3 class="text-2xl font-semibold mb-4 text-green-700">10. Documentos Interativos</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-700">
+                            <li><strong>Elementos Digitais:</strong> Use formulários preenchíveis, botões e links.</li>
+                            <li><strong>Tooltips:</strong> Use para explicações curtas "on-demand".</li>
+                            <li><strong>Animações:</strong> Use com parcimônia para guiar o usuário, não para distrair.</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="examples" data-tab-content="false" class="hidden">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">🚀 Exemplos Práticos (Antes e Depois)</h2>
+                <p class="text-lg text-gray-700 mb-8">
+                    Aqui é onde a mágica acontece. Veja como cláusulas contratuais complexas e intimidadoras podem ser transformadas em informações claras e acessíveis usando os princípios de Legal Design.
+                </p>
+
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Exemplo 1: Cláusula de Rescisão (Cancelamento)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                    <div class="card border-2 border-red-200 bg-red-50">
+                        <h4 class="text-xl font-bold text-red-800 mb-3">🥵 ANTES (Juridiquês)</h4>
+                        <p class="text-sm text-gray-700 font-mono">
+                            Fica facultado a qualquer das partes rescindir o presente instrumento a qualquer tempo, imotivadamente, mediante notificação prévia e por escrito à outra parte, com antecedência mínima de 30 (trinta) dias, sem que tal ato gere qualquer ônus, multa ou indenização, ressalvadas as obrigações pendentes.
+                        </p>
+                    </div>
+                    <div class="card border-2 border-green-200 bg-green-50">
+                        <h4 class="text-xl font-bold text-green-800 mb-4">✨ DEPOIS (Legal Design)</h4>
+                        <h5 class="text-lg font-semibold text-gray-900 mb-4">Como Cancelar este Contrato?</h5>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-gray-800"><span class="text-2xl mr-3">🚫</span><span><strong>Você pode cancelar quando quiser.</strong></span></li>
+                            <li class="flex items-center text-gray-800"><span class="text-2xl mr-3">✉️</span><span>Basta avisar a outra parte por escrito com <strong>30 dias</strong> de antecedência.</span></li>
+                            <li class="flex items-center text-gray-800"><span class="text-2xl mr-3">👍</span><span><strong>Sem multas</strong> por este tipo de cancelamento.</span></li>
+                            <li class="flex items-center text-gray-800"><span class="text-2xl mr-3">⚠️</span><span>Você só precisa acertar os pagamentos que já estiverem pendentes.</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Exemplo 2: Cláusula de Multa (Inadimplência)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card border-2 border-red-200 bg-red-50">
+                        <h4 class="text-xl font-bold text-red-800 mb-3">🥵 ANTES (Juridiquês)</h4>
+                        <p class="text-sm text-gray-700 font-mono">
+                            O não cumprimento de qualquer das obrigações assumidas no presente contrato, ou o adimplemento parcial das mesmas, sujeitará a parte inadimplente ao pagamento de multa não compensatória de 20% (vinte por cento) sobre o valor total do contrato, sem prejuízo da apuração de perdas e danos.
+                        </p>
+                    </div>
+                    <div class="card border-2 border-green-200 bg-green-50">
+                        <h4 class="text-xl font-bold text-green-800 mb-4">✨ DEPOIS (Legal Design)</h4>
+                        <h5 class="text-lg font-semibold text-gray-900 mb-4">O que acontece se eu não cumprir uma obrigação?</h5>
+                        <ul class="space-y-3">
+                            <li class="flex items-start text-gray-800"><span class="text-2xl mr-3">💸</span><span><strong>Multa Principal:</strong> Se você deixar de cumprir uma obrigação, pagará uma multa de <strong>20% do valor total</strong> do contrato.</span></li>
+                            <li class="flex items-start text-gray-800"><span class="text-2xl mr-3">➕</span><span><strong>Outras Perdas:</strong> Além da multa, também poderemos cobrar por outras perdas e danos que seu descumprimento causar.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="checklist" data-tab-content="false" class="hidden">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">✅ Checklist Interativo de Legal Design</h2>
+                <p class="text-lg text-gray-700 mb-8">
+                    Use este checklist para revisar seus documentos. Marque os itens à medida que os verifica. O objetivo não é marcar todos os itens sempre, mas usá-los como um guia para tomar decisões conscientes de design.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="card">
+                        <h3 class="text-xl font-semibold text-blue-700 mb-4">📝 Checklist Textual</h3>
+                        <div class="space-y-2">
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-3"><span class="text-gray-700">Frases com menos de 25 palavras?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-3"><span class="text-gray-700">Parágrafos com menos de 5 linhas?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-3"><span class="text-gray-700">Eliminei jargões desnecessários?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-3"><span class="text-gray-700">Usei voz ativa?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-3"><span class="text-gray-700">Informações críticas destacadas?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-3"><span class="text-gray-700">Testei com o público-alvo?</span></label>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-xl font-semibold text-green-700 mb-4">🎨 Checklist Visual</h3>
+                        <div class="space-y-2">
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mr-3"><span class="text-gray-700">Contraste adequado (mínimo 4.5:1)?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mr-3"><span class="text-gray-700">Hierarquia visual clara?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mr-3"><span class="text-gray-700">Espaço em branco suficiente?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mr-3"><span class="text-gray-700">Cores consistentes e significativas?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mr-3"><span class="text-gray-700">Ícones acompanhados de texto?</span></label>
+                            <label class="checkbox-label"><input type="checkbox" class="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500 mr-3"><span class="text-gray-700">Funciona em diferentes dispositivos?</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initTabs();
+            try {
+                initCharts();
+            } catch (e) {
+                console.error("Erro ao iniciar os gráficos:", e);
+            }
+            initSubNavScrollSpy('textual');
+            initSubNavScrollSpy('visual');
+        });
+
+        function initTabs() {
+            const navButtons = document.querySelectorAll('#main-nav button[data-tab-target]');
+            const tabContents = document.querySelectorAll('main > div[data-tab-content]');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.tabTarget;
+                    
+                    navButtons.forEach(btn => {
+                        btn.setAttribute('aria-selected', 'false');
+                    });
+                    
+                    button.setAttribute('aria-selected', 'true');
+                    
+                    tabContents.forEach(content => {
+                        if (content.id === targetId) {
+                            content.classList.remove('hidden');
+                            content.dataset.tabContent = 'true';
+                        } else {
+                            content.classList.add('hidden');
+                            content.dataset.tabContent = 'false';
+                        }
+                    });
+
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                });
+            });
+        }
+
+        function initSubNavScrollSpy(sectionId) {
+            const subNav = document.getElementById(`${sectionId}-sub-nav`);
+            if (!subNav) return;
+
+            const links = subNav.querySelectorAll('.sub-nav-link');
+            const sections = document.querySelectorAll(`#${sectionId} .content-section`);
+
+            if (links.length === 0 || sections.length === 0) return;
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        const activeLink = subNav.querySelector(`a[href="#${id}"]`);
+                        
+                        links.forEach(link => link.classList.remove('active'));
+                        if (activeLink) {
+                            activeLink.classList.add('active');
+                        }
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px", threshold: 0 });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        function initCharts() {
+            const pieCtx = document.getElementById('pieChart')?.getContext('2d');
+            if (pieCtx) {
+                new Chart(pieCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Fatia A', 'Fatia B', 'Fatia C'],
+                        datasets: [{
+                            data: [30, 50, 20],
+                            backgroundColor: ['#2563EB', '#3B82F6', '#60A5FA'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10 } } }
+                    }
+                });
+            }
+
+            const barCtx = document.getElementById('barChart')?.getContext('2d');
+            if (barCtx) {
+                new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Cat 1', 'Cat 2', 'Cat 3'],
+                        datasets: [{
+                            label: 'Valores',
+                            data: [12, 19, 3],
+                            backgroundColor: '#2563EB'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            const lineCtx = document.getElementById('lineChart')?.getContext('2d');
+            if (lineCtx) {
+                new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Fev', 'Mar', 'Abr'],
+                        datasets: [{
+                            label: 'Evolução',
+                            data: [10, 20, 15, 25],
+                            borderColor: '#2563EB',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
